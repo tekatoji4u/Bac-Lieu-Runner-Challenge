@@ -30,6 +30,7 @@ export type Program = {
   max_pace_sec: number;
   allow_manual: boolean;
   pace_rank_min_km: number;
+  require_approval: boolean;
   cert_org: string;
   cert_title: string;
   cert_body: string;
@@ -52,4 +53,8 @@ export type Activity = {
   flagged: boolean;
   review: "approved" | "rejected" | null;
   review_note: string | null;
+  source: "strava" | "manual";
+  evidence_url: string | null;
+  photo_path: string | null;
+  submitted_at: string | null;
 };

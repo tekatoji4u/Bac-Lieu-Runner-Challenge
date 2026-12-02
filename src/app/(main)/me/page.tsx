@@ -1,22 +1,27 @@
 import { RunnerProfile } from "@/components/RunnerProfile";
 import { requireUser } from "@/lib/auth";
 import { getProgram } from "@/lib/data";
+import Link from "next/link";
+import { stravaEnabled } from "@/lib/features";
 import { dateTime } from "@/lib/format";
 import { changePassword, changeTarget, disconnectStrava, syncNow } from "./actions";
 
 export const metadata = { title: "Của tôi" };
 
-export default async function MePage({ searchParams }: { searchParams: Promise<{ strava?: string }> }) {
-  const { strava: message } = await searchParams;
+export default async function MePage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
+  const { msg: message } = await searchParams;
   const user = await requireUser();
   const program = await getProgram();
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
   const canChangeTarget = today < program.start_date;
 
   return (
-    <RunnerProfile userId={user.id}>
+    <RunnerProfile userId={user.id} viewer={user}>
       {message && <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">{message}</div>}
 
+      <Link href="/submit" className="btn w-full py-3 text-base">➕ Nộp kết quả buổi chạy</Link>
+
+      {stravaEnabled() && (
       <section className="card">
         <h2 className="mb-2 font-bold">Kết nối Strava</h2>
         {user.strava_athlete_id ? (
@@ -39,6 +44,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </div>
         )}
       </section>
+      )}
 
       <section className="card grid gap-4 sm:grid-cols-2">
         <form action={changeTarget} className="space-y-2">

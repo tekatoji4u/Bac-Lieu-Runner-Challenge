@@ -25,3 +25,12 @@ export function date(d: string | null): string {
 export function dateTime(d: string): string {
   return `${date(d)} ${d.slice(11, 16)}`;
 }
+
+// "1:05:30" | "45:10" -> giây
+export function parseDuration(v: string): number | null {
+  const parts = v.trim().split(":").map(Number);
+  if (parts.length < 2 || parts.length > 3 || parts.some((n) => !Number.isFinite(n) || n < 0)) return null;
+  const [h, m, s] = parts.length === 3 ? parts : [0, ...parts];
+  if (m >= 60 || s >= 60) return null;
+  return h * 3600 + m * 60 + s;
+}

@@ -13,12 +13,13 @@ export function evaluate(a: Activity, p: Program): Evaluation {
 
   if (!RUN_TYPES.includes(a.sport_type)) reasons.push("Không phải chạy bộ");
   if (day < p.start_date || day > p.end_date) reasons.push("Ngoài thời gian chương trình");
-  if (a.manual && !p.allow_manual) reasons.push("Nhập tay");
+  if (a.source === "strava" && a.manual && !p.allow_manual) reasons.push("Nhập tay");
   if (km < Number(p.min_distance_km)) reasons.push(`Dưới ${p.min_distance_km} km`);
   if (pace < p.min_pace_sec) reasons.push("Pace quá nhanh");
   if (pace > p.max_pace_sec) reasons.push("Pace quá chậm");
 
   if (a.review === "approved") return { valid: true, reasons };
+  if (a.review === null && a.source === "manual" && p.require_approval) reasons.push("Chờ BTC duyệt");
   if (a.review === "rejected") return { valid: false, reasons: [...reasons, "Bị BTC loại"] };
   return { valid: reasons.length === 0, reasons };
 }
