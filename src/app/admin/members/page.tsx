@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
 import { getAllStats } from "@/lib/data";
+import { stravaEnabled } from "@/lib/features";
 import { date, km } from "@/lib/format";
 import { deleteMember, resetPassword, updateMember } from "../actions";
 
@@ -10,6 +11,7 @@ export const metadata = { title: "Thành viên" };
 export default async function AdminMembers({ searchParams }: { searchParams: Promise<{ msg?: string; q?: string }> }) {
   const { msg, q } = await searchParams;
   const s = await getAllStats();
+  const strava = stravaEnabled();
   const stats = new Map(s.runners.map((r) => [r.user.id, r]));
   const needle = (q ?? "").toLowerCase();
   const users = s.users.filter((u) => !needle || u.full_name.toLowerCase().includes(needle) || u.username.includes(needle));
@@ -37,7 +39,7 @@ export default async function AdminMembers({ searchParams }: { searchParams: Pro
                     {!u.is_active && <span className="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-red-700">Đã khoá</span>}
                   </div>
                   <div className="truncate text-xs text-slate-500">
-                    {r?.department ?? "–"} · {u.strava_athlete_id ? `Strava: ${u.strava_athlete_name || u.strava_athlete_id}` : "chưa nối Strava"}
+                    {r?.department ?? "–"}{strava && (u.strava_athlete_id ? ` · Strava: ${u.strava_athlete_name || u.strava_athlete_id}` : " · chưa nối Strava")}
                   </div>
                 </div>
                 <div className="text-right text-sm">

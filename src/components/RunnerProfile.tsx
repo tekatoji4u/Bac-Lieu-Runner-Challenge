@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Progress } from "./Progress";
+import { deleteSubmission } from "@/app/(main)/submit/actions";
 import { getAllStats } from "@/lib/data";
+import { photoUrls } from "@/lib/photos";
+import type { AppUser } from "@/lib/types";
 import { evaluate } from "@/lib/stats";
 import { date, dateTime, duration, km, pace } from "@/lib/format";
 
-export async function RunnerProfile({ userId, children }: { userId: string; children?: React.ReactNode }) {
+export async function RunnerProfile({ userId, viewer, children }: { userId: string; viewer: AppUser; children?: React.ReactNode }) {
   const s = await getAllStats();
   const r = s.runners.find((x) => x.user.id === userId);
   if (!r) notFound();
@@ -13,6 +16,9 @@ export async function RunnerProfile({ userId, children }: { userId: string; chil
     .filter((a) => a.user_id === userId)
     .reverse()
     .map((a) => ({ a, ev: evaluate(a, s.program) }));
+  // Ảnh minh chứng chỉ hiện cho chính runner và quản trị viên
+  const isOwner = viewer.id === userId;
+  const photos = isOwner || viewer.role === "admin" ? await photoUrls(activities.map(({ a }) => a.photo_path)) : new Map<string, string>();
   const rank = s.topDistance.findIndex((x) => x.user.id === userId) + 1;
 
   return (
@@ -63,13 +69,29 @@ export async function RunnerProfile({ userId, children }: { userId: string; chil
                   {ev.valid ? "✓" : "✕"}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <a href={`https://www.strava.com/activities/${a.id}`} target="_blank" rel="noreferrer" className="block truncate text-sm font-semibold hover:text-brand">
-                    {a.name || "Chạy bộ"}
-                  </a>
+                  {a.source === "strava" || a.evidence_url ? (
+                    <a href={a.evidence_url ?? `https://www.strava.com/activities/${a.id}`} target="_blank" rel="noreferrer" className="block truncate text-sm font-semibold hover:text-brand">
+                      {a.name || "Chạy bộ"}
+                    </a>
+                  ) : (
+                    <span className="block truncate text-sm font-semibold">{a.name || "Chạy bộ"}</span>
+                  )}
                   <div className="text-xs text-slate-500">
                     {dateTime(a.start_date_local)}
                     {!ev.valid && <span className="text-red-600"> · {ev.reasons.join(", ")}</span>}
                     {a.review === "approved" && <span className="text-green-600"> · BTC đã duyệt</span>}
+                    {a.review_note && <span> · {a.review_note}</span>}
+                  </div>
+                  <div className="flex gap-3 text-xs">
+                    {a.photo_path && photos.get(a.photo_path) && (
+                      <a href={photos.get(a.photo_path)} target="_blank" rel="noreferrer" className="text-brand">Xem ảnh</a>
+                    )}
+                    {isOwner && a.source === "manual" && a.review === null && (
+                      <form action={deleteSubmission}>
+                        <input type="hidden" name="id" value={a.id} />
+                        <button className="text-slate-400 hover:text-red-600">Xoá</button>
+                      </form>
+                    )}
                   </div>
                 </div>
                 <div className="text-right">

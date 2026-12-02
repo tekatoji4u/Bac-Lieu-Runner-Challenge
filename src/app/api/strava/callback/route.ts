@@ -5,7 +5,7 @@ import { exchangeCode, syncUser } from "@/lib/strava";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const back = (msg: string) => NextResponse.redirect(new URL(`/me?strava=${encodeURIComponent(msg)}`, req.url));
+  const back = (msg: string) => NextResponse.redirect(new URL(`/me?msg=${encodeURIComponent(msg)}`, req.url));
 
   const user = await getCurrentUser();
   if (!user) return NextResponse.redirect(new URL("/login", req.url));

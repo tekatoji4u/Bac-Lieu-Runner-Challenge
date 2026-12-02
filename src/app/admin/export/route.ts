@@ -32,7 +32,6 @@ export async function GET() {
     { header: "Pace TB (/km)", key: "pace", width: 12 },
     { header: "Buổi dài nhất (km)", key: "longest", width: 15 },
     { header: "Ngày về đích", key: "finished", width: 18 },
-    { header: "Strava", key: "strava", width: 10 },
   ];
   [...s.runners]
     .sort((a, b) => b.totalKm - a.totalKm)
@@ -49,7 +48,6 @@ export async function GET() {
         pace: paceStr(r.avgPace),
         longest: round(r.longestKm),
         finished: r.finishedAt?.replace("T", " ").slice(0, 16) ?? "",
-        strava: r.user.strava_athlete_id ? "Đã nối" : "Chưa",
       }),
     );
   style(members);
@@ -78,7 +76,8 @@ export async function GET() {
     { header: "Pace (/km)", key: "pace", width: 10 },
     { header: "Hợp lệ", key: "valid", width: 8 },
     { header: "Lý do / ghi chú", key: "reason", width: 40 },
-    { header: "Link Strava", key: "link", width: 40 },
+    { header: "Nguồn", key: "source", width: 10 },
+    { header: "Link minh chứng", key: "link", width: 40 },
   ];
   const names = new Map(s.users.map((u) => [u.id, u.full_name]));
   for (const a of s.activities) {
@@ -92,7 +91,8 @@ export async function GET() {
       pace: paceStr(a.moving_time_s / (a.distance_m / 1000)),
       valid: ev.valid ? "Có" : "Không",
       reason: [...ev.reasons, a.review_note].filter(Boolean).join(", "),
-      link: `https://www.strava.com/activities/${a.id}`,
+      source: a.source === "manual" ? "Tự nộp" : "Strava",
+      link: a.evidence_url ?? (a.source === "strava" ? `https://www.strava.com/activities/${a.id}` : ""),
     });
   }
   style(acts);
