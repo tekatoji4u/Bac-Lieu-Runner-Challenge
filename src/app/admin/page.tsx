@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Flash } from "@/components/Flash";
+import { CERT_TEMPLATES } from "@/components/Certificate";
 import { getAllStats } from "@/lib/data";
 import { stravaEnabled } from "@/lib/features";
 import { km, pace } from "@/lib/format";
@@ -77,6 +78,20 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-bold">Mẫu giấy chứng nhận</h2>
             <Link href="/admin/certificate" className="text-sm font-semibold text-brand">👁️ Xem trước mẫu</Link>
+          </div>
+          <div>
+            <span className="label">Kiểu mẫu</span>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {CERT_TEMPLATES.map((t) => (
+                <label key={t.key} className="cursor-pointer">
+                  <input type="radio" name="cert_template" value={t.key} defaultChecked={(p.cert_template || "classic") === t.key} className="peer sr-only" />
+                  <span className="block h-full rounded-xl p-3 text-sm ring-1 ring-slate-300 peer-checked:bg-brand/10 peer-checked:ring-2 peer-checked:ring-brand">
+                    <span className="block font-semibold">{t.label}</span>
+                    <span className="block text-xs text-slate-500">{t.note}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Tên cơ quan"><input name="cert_org" defaultValue={p.cert_org} className="input" /></Field>

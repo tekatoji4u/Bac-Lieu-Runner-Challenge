@@ -50,6 +50,7 @@ export async function saveProgram(f: FormData) {
       cert_signer_name: str(f, "cert_signer_name"),
       cert_signer_title: str(f, "cert_signer_title"),
       cert_location: str(f, "cert_location"),
+      cert_template: str(f, "cert_template") || "classic",
       updated_at: new Date().toISOString(),
     })
     .eq("id", 1);
