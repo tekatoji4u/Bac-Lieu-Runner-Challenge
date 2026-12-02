@@ -8,7 +8,7 @@ import { getProgram } from "@/lib/data";
 import { deauthorize, syncUser } from "@/lib/strava";
 
 function back(msg: string): never {
-  redirect(`/me?strava=${encodeURIComponent(msg)}`);
+  redirect(`/me?msg=${encodeURIComponent(msg)}`);
 }
 
 export async function syncNow() {

@@ -1,5 +1,6 @@
 import { Flash } from "@/components/Flash";
 import { getAllStats } from "@/lib/data";
+import { stravaEnabled } from "@/lib/features";
 import { km, pace } from "@/lib/format";
 import { getSubscriptions } from "@/lib/strava";
 import { registerWebhook, saveProgram } from "./actions";
@@ -17,7 +18,8 @@ async function webhookStatus(): Promise<string> {
 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
-  const [s, webhook] = await Promise.all([getAllStats(), webhookStatus()]);
+  const strava = stravaEnabled();
+  const [s, webhook] = await Promise.all([getAllStats(), strava ? webhookStatus() : Promise.resolve("")]);
   const p = s.program;
   const connected = s.users.filter((u) => u.strava_athlete_id).length;
 
@@ -26,7 +28,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <Flash msg={msg} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Box label="Thành viên" value={String(s.users.length)} />
-        <Box label="Đã nối Strava" value={`${connected}/${s.users.length}`} />
+        {strava ? <Box label="Đã nối Strava" value={`${connected}/${s.users.length}`} /> : <Box label="Đang chạy" value={`${s.totals.active}/${s.totals.participants}`} />}
         <Box label="Tổng km hợp lệ" value={km(s.totals.km, 0)} />
         <Box label="Về đích" value={String(s.totals.finishers)} />
       </div>
@@ -53,7 +55,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
         <section className="card space-y-3">
           <h2 className="font-bold">Luật tính hoạt động hợp lệ</h2>
-          <p className="text-xs text-slate-500">Chỉ tính hoạt động Run, Trail Run, Virtual Run trong thời gian chương trình. Thay đổi luật áp dụng lại cho mọi hoạt động ngay lập tức.</p>
+          <p className="text-xs text-slate-500">Chỉ tính buổi chạy trong thời gian chương trình. Thay đổi luật áp dụng lại cho mọi hoạt động ngay lập tức.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Quãng đường tối thiểu mỗi buổi (km)"><input name="min_distance_km" type="number" step="0.1" min="0" defaultValue={p.min_distance_km} className="input" /></Field>
             <Field label="Tối thiểu km để vào BXH pace"><input name="pace_rank_min_km" type="number" step="1" min="0" defaultValue={p.pace_rank_min_km} className="input" /></Field>
@@ -61,8 +63,13 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             <Field label="Pace chậm nhất cho phép (phút:giây /km)"><input name="max_pace" defaultValue={pace(p.max_pace_sec)} pattern="\d{1,2}:\d{2}" className="input" /></Field>
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="allow_manual" defaultChecked={p.allow_manual} /> Chấp nhận hoạt động nhập tay trên Strava
+            <input type="checkbox" name="require_approval" defaultChecked={p.require_approval} /> Bài runner tự nộp chỉ được tính sau khi BTC duyệt
           </label>
+          {strava && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="allow_manual" defaultChecked={p.allow_manual} /> Chấp nhận hoạt động nhập tay trên Strava
+            </label>
+          )}
         </section>
 
         <section className="card space-y-3">
@@ -85,12 +92,14 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         <button className="btn w-full sm:w-auto">💾 Lưu cấu hình</button>
       </form>
 
+      {strava && (
       <section className="card space-y-2">
         <h2 className="font-bold">Webhook Strava</h2>
         <p className="text-sm text-slate-600">{webhook}</p>
         <p className="text-xs text-slate-500">Webhook giúp buổi chạy mới tự động về app vài giây sau khi runner lưu trên Strava. Chỉ cần đăng ký một lần sau khi triển khai.</p>
         <form action={registerWebhook}><button className="btn-outline">Đăng ký lại webhook</button></form>
       </section>
+      )}
     </div>
   );
 }

@@ -42,6 +42,7 @@ export async function saveProgram(f: FormData) {
       min_pace_sec: paceToSec(str(f, "min_pace")),
       max_pace_sec: paceToSec(str(f, "max_pace")),
       allow_manual: f.get("allow_manual") === "on",
+      require_approval: f.get("require_approval") === "on",
       pace_rank_min_km: Number(str(f, "pace_rank_min_km")) || 0,
       cert_org: str(f, "cert_org"),
       cert_title: str(f, "cert_title"),
@@ -130,14 +131,13 @@ export async function deleteMember(f: FormData) {
 }
 
 // ---- Duyệt hoạt động ----
-export async function reviewActivity(f: FormData) {
+export async function reviewActivity(review: "approved" | "rejected" | null, f: FormData) {
   await requireAdmin();
-  const review = str(f, "review");
   const back = str(f, "back") || "/admin/activities";
   await db()
     .from("activities")
     .update({
-      review: review === "approved" || review === "rejected" ? review : null,
+      review,
       review_note: str(f, "note") || null,
     })
     .eq("id", Number(f.get("id")));
