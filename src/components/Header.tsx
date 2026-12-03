@@ -11,6 +11,7 @@ export function Header({ user, admin = false }: { user: AppUser; admin?: boolean
         { href: "/admin/departments", label: "Phòng ban", icon: "🏢" },
         { href: "/admin/members", label: "Thành viên", icon: "👥" },
         { href: "/admin/activities", label: "Hoạt động", icon: "🏃" },
+        { href: "/admin/certificate", label: "Chứng nhận", icon: "🏅" },
       ]
     : [
         { href: "/", label: "Xếp hạng", icon: "🏆" },

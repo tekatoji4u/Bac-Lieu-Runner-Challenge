@@ -6,7 +6,7 @@ type Item = { href: string; label: string; icon: string };
 
 export function Nav({ items }: { items: Item[] }) {
   const path = usePathname();
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const active = (href: string) => (href === "/" || href === "/admin" ? path === href : path.startsWith(href));
   return (
     <>
       <nav className="hidden gap-1 sm:flex">

@@ -37,6 +37,7 @@ export type Program = {
   cert_signer_name: string;
   cert_signer_title: string;
   cert_location: string;
+  cert_template: string;
 };
 
 export type Activity = {
